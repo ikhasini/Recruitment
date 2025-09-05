@@ -1,0 +1,254 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Auth UI — Login & Signup (Demo)</title>
+  <style>
+    :root{
+      --bg1: ##fbc2eb; /*peach pink/
+      --bg2: #a6c1ee; /* soft evening sky blue */
+      --card: #ffffff;
+      --accent: #f97316; /* orange */
+      --muted: #6b7280;
+      --success: #16a34a;
+      --danger: #dc2626;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;
+      background: linear-gradient(135deg,var(--bg1),var(--bg2));
+      display:flex;align-items:center;justify-content:center;padding:0;color:#0f172a;
+    }
+
+    .container{
+      width:100%;max-width:1000px;height:90vh;display:grid;grid-template-columns:1fr 1fr;box-shadow:0 10px 40px rgba(0,0,0,0.25);border-radius:16px;overflow:hidden;
+    }
+
+    .image-side{
+      background:url('Image.jpg') center/cover no-repeat;
+    }
+
+    .form-side{
+      background:#fff;display:flex;flex-direction:column;justify-content:center;padding:40px;
+    }
+
+    .brand{display:flex;gap:10px;align-items:center;margin-bottom:24px}
+    .logo{width:44px;height:44px;border-radius:8px;background:linear-gradient(135deg,var(--accent),#fb923c);display:flex;align-items:center;justify-content:center;color:white;font-weight:700}
+    .small{font-size:13px;color:var(--muted)}
+
+    .toggle{
+      display:flex;gap:8px;margin-bottom:20px;background:#f3f4f6;border-radius:8px;padding:6px;
+    }
+    .toggle button{flex:1;padding:10px;border:0;background:transparent;border-radius:6px;cursor:pointer;font-weight:600;color:#374151}
+    .toggle button.active{background:var(--accent);color:white}
+
+    form{display:flex;flex-direction:column;gap:14px}
+    label{font-size:13px;color:#111827}
+    input[type="text"],input[type="email"],input[type="password"]{
+      padding:12px 14px;border-radius:8px;border:1px solid #d1d5db;outline:none;font-size:14px;transition:border .2s
+    }
+    input:focus{border-color:var(--accent)}
+
+    .row{display:flex;gap:10px;align-items:center}
+    .actions{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+    .btn{padding:12px 16px;border-radius:8px;border:0;background:var(--accent);color:white;font-weight:600;cursor:pointer;transition:background .2s}
+    .btn:hover{background:#ea580c}
+    .btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+    .muted{font-size:13px;color:var(--muted)}
+    .link{color:var(--accent);cursor:pointer;font-weight:600}
+
+    .message{padding:8px 12px;border-radius:8px;font-size:14px;margin-bottom:10px}
+    .message.error{background:rgba(220,38,38,0.08);color:var(--danger)}
+    .message.success{background:rgba(22,163,74,0.08);color:var(--success)}
+
+    .dashboard{display:none;padding:18px;border-radius:10px}
+    .dashboard.active{display:block}
+
+    .pw-row{display:flex;gap:8px;align-items:center}
+    .pw-toggle{background:transparent;border:0;cursor:pointer;padding:6px;font-size:13px;color:var(--muted)}
+
+    /* Responsive */
+    @media (max-width:768px){
+      .container{grid-template-columns:1fr;max-width:500px;height:auto}
+      .image-side{display:none}
+      .form-side{padding:24px}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="image-side"></div>
+
+    <div class="form-side" id="authCard">
+      <div class="brand">
+        <div class="logo">A</div>
+        <div>
+          <div style="font-weight:700">Auth Demo</div>
+          <div class="small">Login & Signup UI — demo only</div>
+        </div>
+      </div>
+
+      <div class="toggle" role="tablist" aria-label="Auth toggle">
+        <button id="btnLogin" class="active" aria-selected="true">Login</button>
+        <button id="btnSignup" aria-selected="false">Signup</button>
+      </div>
+
+      <div id="messages"></div>
+
+      <!-- LOGIN FORM -->
+      <form id="loginForm">
+        <label for="loginEmail">Email</label>
+        <input id="loginEmail" name="email" type="email" placeholder="you@example.com" required />
+
+        <label for="loginPassword">Password</label>
+        <div class="pw-row">
+          <input id="loginPassword" name="password" type="password" placeholder="*******" required />
+          <button type="button" class="pw-toggle" data-target="loginPassword">Show</button>
+        </div>
+
+        <div class="row" style="justify-content:space-between">
+          <label style="display:flex;gap:8px;align-items:center"><input id="rememberMe" type="checkbox" /> <span class="muted">Remember me</span></label>
+          <div class="muted">Forgot password? <span class="link" id="fakeReset">Reset</span></div>
+        </div>
+
+        <div class="actions">
+          <div class="muted">Don't have an account? <span id="toSignup" class="link">Sign up</span></div>
+          <button class="btn" type="submit">Login</button>
+        </div>
+      </form>
+
+      <!-- SIGNUP FORM -->
+      <form id="signupForm" style="display:none">
+        <label for="fullName">Full name</label>
+        <input id="fullName" name="name" type="text" placeholder="Your name" required />
+
+        <label for="signupEmail">Email</label>
+        <input id="signupEmail" name="email" type="email" placeholder="you@example.com" required />
+
+        <label for="signupPassword">Password</label>
+        <div class="pw-row">
+          <input id="signupPassword" name="password" type="password" placeholder="At least 6 chars" minlength="6" required />
+          <button type="button" class="pw-toggle" data-target="signupPassword">Show</button>
+        </div>
+
+        <label for="confirmPassword">Confirm password</label>
+        <input id="confirmPassword" name="confirm" type="password" placeholder="Repeat password" required />
+
+        <div class="actions">
+          <div class="muted">Already have an account? <span id="toLogin" class="link">Login</span></div>
+          <button class="btn" type="submit">Create account</button>
+        </div>
+      </form>
+
+      <!-- DASHBOARD -->
+      <div id="dashboard" class="dashboard">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div style="font-weight:700;font-size:18px">Hey, <span id="dashName">User</span></div>
+            <div class="small">You are signed in (demo session)</div>
+          </div>
+          <div>
+            <button id="logoutBtn" class="btn ghost">Logout</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    function el(sel){return document.querySelector(sel)}
+    function showMessage(type, text, duration=4000){
+      const m = document.createElement('div');
+      m.className = 'message ' + type;
+      m.textContent = text;
+      const box = el('#messages');
+      box.innerHTML=''; box.appendChild(m);
+      if(duration) setTimeout(()=>{ if(box.contains(m)) box.removeChild(m); }, duration);
+    }
+    function bufferToHex(buffer){
+      return Array.from(new Uint8Array(buffer)).map(b=>b.toString(16).padStart(2,'0')).join('');
+    }
+    async function hashPassword(password){
+      const data = new TextEncoder().encode(password);
+      const hash = await crypto.subtle.digest('SHA-256', data);
+      return bufferToHex(hash);
+    }
+    function getUsers(){ try{ return JSON.parse(localStorage.getItem('auth_users')||'{}') }catch(e){return{}}; }
+    function saveUsers(users){ localStorage.setItem('auth_users', JSON.stringify(users)); }
+    function setCurrentUser(email, remember=false){ if(remember) localStorage.setItem('auth_currentUser', email); else sessionStorage.setItem('auth_currentUser', email); }
+    function clearCurrentUser(){ localStorage.removeItem('auth_currentUser'); sessionStorage.removeItem('auth_currentUser'); }
+    function getCurrentUser(){ return sessionStorage.getItem('auth_currentUser') || localStorage.getItem('auth_currentUser'); }
+    function showForm(name){
+      const loginForm = el('#loginForm');
+      const signupForm = el('#signupForm');
+      if(name==='login'){ loginForm.style.display='block'; signupForm.style.display='none'; el('#btnLogin').classList.add('active'); el('#btnSignup').classList.remove('active'); }
+      else{ loginForm.style.display='none'; signupForm.style.display='block'; el('#btnSignup').classList.add('active'); el('#btnLogin').classList.remove('active'); }
+      el('#messages').innerHTML='';
+    }
+    async function handleSignup(e){
+      e.preventDefault();
+      const name = el('#fullName').value.trim();
+      const email = el('#signupEmail').value.trim().toLowerCase();
+      const pwd = el('#signupPassword').value;
+      const confirm = el('#confirmPassword').value;
+      if(!name || !email || !pwd || !confirm) return showMessage('error','Please fill all fields.');
+      if(pwd.length < 6) return showMessage('error','Password must be at least 6 characters.');
+      if(pwd !== confirm) return showMessage('error','Passwords do not match.');
+      const users = getUsers();
+      if(users[email]) return showMessage('error','Email already exists.');
+      const pwdHash = await hashPassword(pwd);
+      users[email] = { name, email, pwdHash };
+      saveUsers(users);
+      showMessage('success','Account created! You can login.');
+      el('#signupForm').reset();
+      setTimeout(()=>showForm('login'),700);
+    }
+    async function handleLogin(e){
+      e.preventDefault();
+      const email = el('#loginEmail').value.trim().toLowerCase();
+      const pwd = el('#loginPassword').value;
+      const remember = el('#rememberMe').checked;
+      if(!email || !pwd) return showMessage('error','Enter email and password.');
+      const users = getUsers();
+      const user = users[email];
+      if(!user) return showMessage('error','No account found.');
+      const pwdHash = await hashPassword(pwd);
+      if(pwdHash !== user.pwdHash) return showMessage('error','Incorrect password.');
+      setCurrentUser(email, remember);
+      showMessage('success','Login successful!');
+      showDashboard(user.name, email);
+    }
+    function showDashboard(name, email){
+      el('#loginForm').style.display='none'; el('#signupForm').style.display='none';
+      const dash = el('#dashboard');
+      el('#dashName').textContent = name || email.split('@')[0];
+      dash.classList.add('active');
+    }
+    function logout(){ clearCurrentUser(); el('#dashboard').classList.remove('active'); showForm('login'); showMessage('success','Logged out.'); }
+
+    document.addEventListener('DOMContentLoaded', ()=>{
+      el('#btnLogin').addEventListener('click', ()=>showForm('login'));
+      el('#btnSignup').addEventListener('click', ()=>showForm('signup'));
+      el('#toSignup').addEventListener('click', ()=>showForm('signup'));
+      el('#toLogin').addEventListener('click', ()=>showForm('login'));
+      el('#signupForm').addEventListener('submit', handleSignup);
+      el('#loginForm').addEventListener('submit', handleLogin);
+      el('#logoutBtn').addEventListener('click', logout);
+      el('#fakeReset').addEventListener('click', ()=> showMessage('success','Reset link sent (demo).'));
+      document.querySelectorAll('.pw-toggle').forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+          const target = document.getElementById(btn.getAttribute('data-target'));
+          if(target.type==='password'){target.type='text';btn.textContent='Hide';}
+          else{target.type='password';btn.textContent='Show';}
+        });
+      });
+      const current = getCurrentUser();
+      if(current){ const user = getUsers()[current]; if(user) showDashboard(user.name, current); else clearCurrentUser(); }
+    });
+  </script>
+</body>
+</html>
